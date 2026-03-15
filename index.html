@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sen Assurance Connect – Sécurité & IoT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sac-navy: #0A1628;
+      --sac-blue: #1A3A6C;
+      --sac-electric: #00C2FF;
+      --sac-gold: #F5A623;
+      --sac-light: #E8F4FD;
+      --sac-white: #FFFFFF;
+      --sac-gray: #6B7A8D;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--sac-navy);
+      color: var(--sac-white);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display { font-family: 'Syne', sans-serif; }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GRID BG ── */
+    .grid-bg {
+      background-image: linear-gradient(rgba(0,194,255,0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0,194,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      transition: all 0.3s ease;
+    }
+
+    nav.scrolled {
+      background: rgba(10, 22, 40, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0,194,255,0.15);
+      box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+    }
+
+    .nav-link {
+      position: relative;
+      color: rgba(255,255,255,0.75);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.25s;
+      text-decoration: none;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--sac-electric);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover, .nav-link.active { color: var(--sac-electric); }
+    .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+    /* ── HERO ── */
+    #accueil {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.25;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .hero-orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #00C2FF, transparent);
+      top: -100px; right: -100px;
+      animation-delay: 0s;
+    }
+
+    .hero-orb-2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #1A3A6C, transparent);
+      bottom: -80px; left: -80px;
+      animation-delay: -4s;
+    }
+
+    .hero-orb-3 {
+      width: 250px; height: 250px;
+      background: radial-gradient(circle, #F5A623, transparent);
+      top: 40%; left: 30%;
+      opacity: 0.12;
+      animation-delay: -2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,194,255,0.1);
+      border: 1px solid rgba(0,194,255,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sac-electric);
+      margin-bottom: 2rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title .highlight {
+      color: transparent;
+      -webkit-text-stroke: 1.5px var(--sac-electric);
+    }
+
+    .electric-text {
+      background: linear-gradient(135deg, #00C2FF, #0080CC);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--sac-electric);
+      color: var(--sac-navy);
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      padding: 14px 32px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,194,255,0.4); }
+    .btn-primary:hover::before { opacity: 1; }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: var(--sac-white);
+      font-family: 'Syne', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 0.05em;
+      padding: 13px 32px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--sac-electric);
+      color: var(--sac-electric);
+      background: rgba(0,194,255,0.06);
+    }
+
+    /* ── STATS ── */
+    .stat-card {
+      border: 1px solid rgba(0,194,255,0.15);
+      background: rgba(255,255,255,0.03);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      border-color: rgba(0,194,255,0.4);
+      background: rgba(0,194,255,0.06);
+      transform: translateY(-3px);
+    }
+
+    /* ── SECTION TITLES ── */
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sac-electric);
+      margin-bottom: 1rem;
+    }
+
+    /* ── PRODUCT CARD ── */
+    .product-card {
+      background: linear-gradient(135deg, rgba(26,58,108,0.6), rgba(10,22,40,0.8));
+      border: 1px solid rgba(0,194,255,0.2);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.4s ease;
+      position: relative;
+    }
+
+    .product-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--sac-electric), var(--sac-gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .product-card:hover { border-color: rgba(0,194,255,0.5); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+    .product-card:hover::before { transform: scaleX(1); }
+
+    .feature-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,194,255,0.08);
+      border: 1px solid rgba(0,194,255,0.2);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.8);
+      font-weight: 400;
+    }
+
+    /* ── SERVICE CARDS ── */
+    .service-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,194,255,0.05), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .service-card:hover {
+      border-color: rgba(0,194,255,0.3);
+      transform: translateY(-4px);
+    }
+
+    .service-card:hover::after { opacity: 1; }
+
+    .service-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, rgba(0,194,255,0.2), rgba(0,194,255,0.05));
+      border: 1px solid rgba(0,194,255,0.3);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── APP USE CARDS ── */
+    .app-card {
+      background: linear-gradient(135deg, rgba(26,58,108,0.4), rgba(10,22,40,0.6));
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .app-card:hover {
+      border-color: rgba(0,194,255,0.3);
+      background: rgba(0,194,255,0.06);
+    }
+
+    /* ── ABOUT ── */
+    .about-card {
+      background: linear-gradient(135deg, rgba(26,58,108,0.5), rgba(10,22,40,0.7));
+      border: 1px solid rgba(0,194,255,0.15);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .contact-icon {
+      width: 44px; height: 44px;
+      background: rgba(0,194,255,0.1);
+      border: 1px solid rgba(0,194,255,0.2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── LOGO PLACEHOLDER ── */
+    .logo-placeholder {
+      width: 48px; height: 48px;
+      border: 2px dashed rgba(0,194,255,0.4);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      color: rgba(0,194,255,0.5);
+      text-align: center;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    /* ── MOBILE MENU ── */
+    #mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(10, 22, 40, 0.98);
+      backdrop-filter: blur(20px);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    #mobile-menu.open { display: flex; }
+
+    .mobile-link {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+      transition: color 0.2s;
+    }
+
+    .mobile-link:hover { color: var(--sac-electric); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,194,255,0.2), transparent);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: rgba(5, 12, 25, 0.8);
+      border-top: 1px solid rgba(0,194,255,0.1);
+    }
+
+    /* ── ANIMATIONS ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── PULSE DOT ── */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 1; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    .pulse-dot {
+      position: relative;
+      display: inline-block;
+    }
+
+    .pulse-dot::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: var(--sac-electric);
+      animation: pulse-ring 2s ease-out infinite;
+    }
+
+    /* ── HERO DEVICE ── */
+    .device-frame {
+      background: linear-gradient(135deg, rgba(26,58,108,0.8), rgba(10,22,40,0.95));
+      border: 1px solid rgba(0,194,255,0.3);
+      border-radius: 20px;
+      padding: 2px;
+      position: relative;
+    }
+
+    .device-inner {
+      background: rgba(10,22,40,0.9);
+      border-radius: 18px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-dot {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--sac-electric);
+    }
+
+    .map-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--sac-electric);
+      animation: pulse-ring 2s ease-out infinite;
+    }
+
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--sac-electric), transparent);
+      animation: scan 3s linear infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes scan {
+      0% { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--sac-navy); }
+    ::-webkit-scrollbar-thumb { background: rgba(0,194,255,0.3); border-radius: 3px; }
+
+    /* Section spacing */
+    section { padding: 100px 0; position: relative; z-index: 1; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  </style>
+</head>
+<body class="grid-bg">
+
+  <!-- ───────────── NAVBAR ───────────── -->
+  <nav id="navbar" class="py-5 px-6">
+    <div class="container flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="#accueil" class="flex items-center gap-3 text-decoration-none">
+        <div class="logo-placeholder text-xs font-bold">
+          LOGO<br>ICI
+        </div>
+        <div>
+          <div class="font-display font-800 text-white text-lg leading-tight" style="font-family:'Syne',sans-serif;font-weight:800;">
+            SAC
+          </div>
+          <div class="text-xs" style="color:var(--sac-electric);letter-spacing:0.1em;font-size:0.6rem;">SEN ASSURANCE CONNECT</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#accueil" class="nav-link active">Accueil</a>
+        <a href="#boutique" class="nav-link">Boutique</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#apropos" class="nav-link">À propos</a>
+      </div>
+
+      <!-- CTA -->
+      <div class="hidden md:flex items-center gap-3">
+        <a href="tel:+221770511042" class="btn-outline" style="padding:10px 22px;font-size:0.82rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.64A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+          +221 77 051 10 42
+        </a>
+        <a href="#boutique" class="btn-primary" style="padding:10px 22px;font-size:0.82rem;">
+          Découvrir SAC Box
+        </a>
+      </div>
+
+      <!-- Hamburger -->
+      <button id="hamburger" class="md:hidden flex flex-col gap-1.5 p-2" aria-label="Menu">
+        <span class="block w-6 h-0.5 bg-white transition-all" id="bar1"></span>
+        <span class="block w-6 h-0.5 bg-white transition-all" id="bar2"></span>
+        <span class="block w-4 h-0.5 bg-white transition-all" id="bar3"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ───────────── MOBILE MENU ───────────── -->
+  <div id="mobile-menu">
+    <a href="#accueil" class="mobile-link" data-mobile-link>Accueil</a>
+    <a href="#boutique" class="mobile-link" data-mobile-link>Boutique</a>
+    <a href="#services" class="mobile-link" data-mobile-link>Services</a>
+    <a href="#apropos" class="mobile-link" data-mobile-link>À propos</a>
+    <a href="tel:+221770511042" class="btn-primary mt-4">+221 77 051 10 42</a>
+  </div>
+
+  <!-- ───────────── HERO ───────────── -->
+  <section id="accueil" style="padding-top:120px">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <div class="container">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+
+        <!-- Left -->
+        <div>
+          <div class="hero-badge">
+            <span class="pulse-dot" style="width:6px;height:6px;background:var(--sac-electric);border-radius:50%;display:inline-block;"></span>
+            Technologie IoT · Sécurité Connectée
+          </div>
+
+          <h1 class="hero-title mb-6">
+            <span class="electric-text">Sécurité</span><br>
+            & Solutions<br>
+            <span class="highlight">IoT</span> Intelligentes
+          </h1>
+
+          <p class="text-base leading-relaxed mb-8" style="color:rgba(255,255,255,0.6);max-width:480px;">
+            Localisation, surveillance et sécurisation de vos véhicules, machines et équipements grâce à notre module universel <strong style="color:var(--sac-electric)">SAC Box</strong>. Disponible partout au Sénégal et en Afrique de l'Ouest.
+          </p>
+
+          <div class="flex flex-wrap gap-4 mb-10">
+            <a href="#boutique" class="btn-primary">
+              Découvrir SAC Box
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            <a href="#services" class="btn-outline">Nos Services</a>
+          </div>
+
+          <!-- Stats row -->
+          <div class="grid grid-cols-3 gap-4">
+            <div class="stat-card text-center">
+              <div class="text-2xl font-bold electric-text" style="font-family:'Syne',sans-serif;">24/7</div>
+              <div class="text-xs mt-1" style="color:rgba(255,255,255,0.5);">Surveillance</div>
+            </div>
+            <div class="stat-card text-center">
+              <div class="text-2xl font-bold electric-text" style="font-family:'Syne',sans-serif;">GPS</div>
+              <div class="text-xs mt-1" style="color:rgba(255,255,255,0.5);">Temps réel</div>
+            </div>
+            <div class="stat-card text-center">
+              <div class="text-2xl font-bold electric-text" style="font-family:'Syne',sans-serif;">IoT</div>
+              <div class="text-xs mt-1" style="color:rgba(255,255,255,0.5);">Connecté</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Visual Device -->
+        <div class="flex justify-center items-center fade-up">
+          <div class="device-frame" style="width:100%;max-width:380px;">
+            <div class="device-inner" style="min-height:340px;">
+              <div class="scan-line"></div>
+
+              <!-- Header -->
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <div class="text-xs font-bold" style="color:var(--sac-electric);letter-spacing:0.1em;font-family:'Syne',sans-serif;">SAC BOX</div>
+                  <div class="text-xs" style="color:rgba(255,255,255,0.4);">Monitoring en cours...</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px #22C55E;"></div>
+                  <span class="text-xs" style="color:#22C55E;">ACTIF</span>
+                </div>
+              </div>
+
+              <!-- Map area -->
+              <div style="background:rgba(0,194,255,0.05);border:1px solid rgba(0,194,255,0.15);border-radius:12px;height:160px;position:relative;margin-bottom:16px;overflow:hidden;">
+                <!-- Grid lines for map feel -->
+                <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,194,255,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,194,255,0.06) 1px,transparent 1px);background-size:20px 20px;"></div>
+                <!-- Dots representing tracked items -->
+                <div class="map-dot" style="top:35%;left:45%;"></div>
+                <div style="position:absolute;top:30%;left:40%;width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,194,255,0.3);animation:pulse-ring 2s ease-out infinite;"></div>
+                <div style="position:absolute;top:60%;left:70%;width:6px;height:6px;border-radius:50%;background:var(--sac-gold);box-shadow:0 0 8px var(--sac-gold);"></div>
+                <div style="position:absolute;top:20%;left:25%;width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px #22C55E;"></div>
+                <div style="position:absolute;bottom:10px;left:10px;font-size:0.6rem;color:rgba(0,194,255,0.6);letter-spacing:0.05em;font-family:'Syne',sans-serif;">DAKAR, SÉNÉGAL</div>
+              </div>
+
+              <!-- Data rows -->
+              <div class="flex flex-col gap-2">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs" style="color:rgba(255,255,255,0.5);">Vitesse</span>
+                  <span class="text-xs font-bold" style="color:var(--sac-electric);font-family:'Syne',sans-serif;">62 km/h</span>
+                </div>
+                <div class="w-full rounded-full" style="height:3px;background:rgba(255,255,255,0.08);">
+                  <div style="width:62%;height:100%;background:var(--sac-electric);border-radius:3px;"></div>
+                </div>
+                <div class="flex justify-between items-center mt-1">
+                  <span class="text-xs" style="color:rgba(255,255,255,0.5);">Signal GPS</span>
+                  <span class="text-xs font-bold" style="color:#22C55E;font-family:'Syne',sans-serif;">Excellent</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── APPLICATIONS ───────────── -->
+  <section style="padding:60px 0;background:rgba(0,0,0,0.2);">
+    <div class="container">
+      <div class="text-center mb-10 fade-up">
+        <div class="section-tag">Applications</div>
+        <p class="text-sm" style="color:rgba(255,255,255,0.5);">SAC Box fonctionne sur tous vos équipements</p>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 fade-up">
+        <div class="app-card">
+          <span style="font-size:2rem;">🚗</span>
+          <div>
+            <div class="text-sm font-bold" style="font-family:'Syne',sans-serif;">Véhicules</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.45);">Voitures, motos, camions</div>
+          </div>
+        </div>
+        <div class="app-card">
+          <span style="font-size:2rem;">⚙️</span>
+          <div>
+            <div class="text-sm font-bold" style="font-family:'Syne',sans-serif;">Machines</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.45);">Équipements industriels</div>
+          </div>
+        </div>
+        <div class="app-card">
+          <span style="font-size:2rem;">🗑️</span>
+          <div>
+            <div class="text-sm font-bold" style="font-family:'Syne',sans-serif;">Urbain</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.45);">Poubelles connectées</div>
+          </div>
+        </div>
+        <div class="app-card">
+          <span style="font-size:2rem;">☀️</span>
+          <div>
+            <div class="text-sm font-bold" style="font-family:'Syne',sans-serif;">Solaire</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.45);">Systèmes intelligents</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ───────────── BOUTIQUE ───────────── -->
+  <section id="boutique">
+    <div class="container">
+
+      <div class="text-center mb-14 fade-up">
+        <div class="section-tag">Boutique</div>
+        <h2 class="section-title">Notre Produit Phare</h2>
+        <p class="mt-4 max-w-xl mx-auto text-sm" style="color:rgba(255,255,255,0.55);">
+          Un module universel pour connecter, surveiller et sécuriser tous vos équipements depuis une plateforme unique.
+        </p>
+      </div>
+
+      <!-- SAC Box Card -->
+      <div class="product-card max-w-4xl mx-auto fade-up">
+        <div class="grid md:grid-cols-2 gap-0">
+
+          <!-- Visual side -->
+          <div style="background:linear-gradient(135deg,rgba(0,194,255,0.08),rgba(26,58,108,0.5));padding:40px;display:flex;align-items:center;justify-content:center;min-height:360px;border-right:1px solid rgba(0,194,255,0.1);">
+            <div style="text-align:center;">
+              <!-- SAC Box Visual -->
+              <div style="width:180px;height:180px;margin:0 auto;background:linear-gradient(135deg,#1A3A6C,#0A1628);border:2px solid rgba(0,194,255,0.3);border-radius:20px;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 40px rgba(0,194,255,0.1);">
+                <div style="position:absolute;inset:8px;border:1px dashed rgba(0,194,255,0.2);border-radius:14px;"></div>
+                <div style="text-align:center;">
+                  <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--sac-electric);">SAC</div>
+                  <div style="font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;color:rgba(255,255,255,0.7);letter-spacing:0.15em;">BOX</div>
+                </div>
+                <!-- LED dots -->
+                <div style="position:absolute;top:16px;right:16px;width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 8px #22C55E;animation:pulse 2s infinite;"></div>
+                <div style="position:absolute;bottom:16px;left:16px;width:6px;height:6px;border-radius:50%;background:var(--sac-electric);box-shadow:0 0 6px var(--sac-electric);"></div>
+              </div>
+              <div class="mt-4 text-xs" style="color:rgba(255,255,255,0.4);letter-spacing:0.1em;font-family:'Syne',sans-serif;">MODULE UNIVERSEL IoT</div>
+            </div>
+          </div>
+
+          <!-- Content side -->
+          <div style="padding:40px;">
+            <div class="text-xs font-bold mb-2" style="color:var(--sac-electric);letter-spacing:0.12em;font-family:'Syne',sans-serif;">SAC BOX</div>
+            <h3 style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:12px;">Module Connecté<br>Universel</h3>
+            <p class="text-sm mb-6 leading-relaxed" style="color:rgba(255,255,255,0.6);">
+              Un dispositif unique qui permet la surveillance, la localisation et la sécurisation de vos équipements via notre plateforme de monitoring cloud.
+            </p>
+
+            <!-- Features -->
+            <div class="flex flex-wrap gap-2 mb-8">
+              <span class="feature-pill">📍 Localisation temps réel</span>
+              <span class="feature-pill">📡 Envoi données serveur</span>
+              <span class="feature-pill">🔒 Anti-vol</span>
+              <span class="feature-pill">🔔 Alertes mouvements</span>
+              <span class="feature-pill">📊 Surveillance active</span>
+              <span class="feature-pill">🌐 Multi-équipements</span>
+            </div>
+
+            <div class="flex gap-3">
+              <a href="#services" class="btn-primary">
+                Commander
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+              <a href="#apropos" class="btn-outline" style="padding:13px 20px;">En savoir plus</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ───────────── SERVICES ───────────── -->
+  <section id="services">
+    <div class="container">
+
+      <div class="text-center mb-14 fade-up">
+        <div class="section-tag">Services</div>
+        <h2 class="section-title">Ce que nous proposons</h2>
+        <p class="mt-4 max-w-xl mx-auto text-sm" style="color:rgba(255,255,255,0.55);">
+          Des solutions clé en main adaptées aux particuliers, entreprises et collectivités d'Afrique de l'Ouest.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-2 gap-6 fade-up">
+
+        <!-- Service 1 -->
+        <div class="service-card">
+          <div class="service-icon">🔧</div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:10px;">Installation de Trackers</h3>
+          <p class="text-sm leading-relaxed mb-5" style="color:rgba(255,255,255,0.55);">
+            Installation professionnelle du module SAC Box sur votre véhicule ou équipement. Service rapide et discret.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">🚗 Voitures</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· 🏍️ Motos</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· 🚛 Camions</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· ⚙️ Machines</span>
+          </div>
+        </div>
+
+        <!-- Service 2 -->
+        <div class="service-card">
+          <div class="service-icon">🗺️</div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:10px;">Gestion de Flotte</h3>
+          <p class="text-sm leading-relaxed mb-5" style="color:rgba(255,255,255,0.55);">
+            Solution dédiée aux entreprises et organisations pour suivre et gérer efficacement tous leurs véhicules depuis un tableau de bord unique.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">✅ Suivi temps réel</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· 📋 Historique trajets</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· 📊 Rapports</span>
+          </div>
+        </div>
+
+        <!-- Service 3 -->
+        <div class="service-card">
+          <div class="service-icon">🚨</div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:10px;">Gestion des Cas de Vol</h3>
+          <p class="text-sm leading-relaxed mb-5" style="color:rgba(255,255,255,0.55);">
+            En cas de vol, notre système envoie une alerte immédiate et localise votre équipement pour permettre une intervention rapide et efficace.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">🔔 Alerte immédiate</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· 📍 Localisation</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· ⚡ Intervention rapide</span>
+          </div>
+        </div>
+
+        <!-- Service 4 -->
+        <div class="service-card">
+          <div class="service-icon">🌐</div>
+          <h3 style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:10px;">Solutions IoT</h3>
+          <p class="text-sm leading-relaxed mb-5" style="color:rgba(255,255,255,0.55);">
+            Développement de solutions IoT sur mesure pour les infrastructures urbaines, industrielles et les installations solaires intelligentes.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">🏭 Industriel</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· 🏙️ Urbain</span>
+            <span style="font-size:0.75rem;color:rgba(255,255,255,0.5);">· ☀️ Solaire</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CTA Banner -->
+      <div class="mt-14 fade-up" style="background:linear-gradient(135deg,rgba(0,194,255,0.12),rgba(26,58,108,0.4));border:1px solid rgba(0,194,255,0.25);border-radius:20px;padding:40px;text-align:center;">
+        <h3 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:10px;">Besoin d'un service personnalisé ?</h3>
+        <p class="text-sm mb-6" style="color:rgba(255,255,255,0.6);">Contactez-nous directement pour un devis adapté à vos besoins.</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="tel:+221770511042" class="btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.64A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            Appeler maintenant
+          </a>
+          <a href="mailto:mbenguefr92@gmail.com" class="btn-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            Envoyer un email
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ───────────── À PROPOS ───────────── -->
+  <section id="apropos">
+    <div class="container">
+
+      <div class="text-center mb-14 fade-up">
+        <div class="section-tag">À Propos</div>
+        <h2 class="section-title">Sen Assurance Connect</h2>
+        <p class="mt-4 max-w-2xl mx-auto text-sm" style="color:rgba(255,255,255,0.55);">
+          Une initiative technologique dédiée à la sécurité connectée au Sénégal et en Afrique de l'Ouest.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 fade-up">
+
+        <!-- Mission & Vision -->
+        <div class="flex flex-col gap-6">
+          <div class="about-card">
+            <div class="flex items-start gap-4">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,rgba(0,194,255,0.2),rgba(0,194,255,0.05));border:1px solid rgba(0,194,255,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">🎯</div>
+              <div>
+                <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:8px;">Notre Mission</h3>
+                <p class="text-sm leading-relaxed" style="color:rgba(255,255,255,0.6);">
+                  Améliorer la sécurité des véhicules et des équipements grâce à des technologies intelligentes permettant la localisation, la surveillance et la gestion à distance.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-card">
+            <div class="flex items-start gap-4">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,rgba(245,166,35,0.2),rgba(245,166,35,0.05));border:1px solid rgba(245,166,35,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">🌍</div>
+              <div>
+                <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:8px;">Notre Vision</h3>
+                <p class="text-sm leading-relaxed" style="color:rgba(255,255,255,0.6);">
+                  Devenir une référence régionale dans les solutions de sécurité connectée et de technologies IoT, adaptées aux réalités de l'Afrique de l'Ouest.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-card">
+            <div class="flex items-start gap-4">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(34,197,94,0.05));border:1px solid rgba(34,197,94,0.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;">💡</div>
+              <div>
+                <h3 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;margin-bottom:8px;">Notre Approche</h3>
+                <p class="text-sm leading-relaxed" style="color:rgba(255,255,255,0.6);">
+                  Des solutions de tracking et d'objets connectés développées spécifiquement pour les besoins du Sénégal, avec une expertise locale et une technologie de pointe.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact -->
+        <div class="about-card flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-6">
+              <div class="logo-placeholder" style="width:60px;height:60px;font-size:0.65rem;">
+                LOGO<br>ICI
+              </div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;">Sen Assurance Connect</div>
+                <div class="text-xs" style="color:var(--sac-electric);letter-spacing:0.08em;">SÉCURITÉ & IoT</div>
+              </div>
+            </div>
+
+            <p class="text-sm leading-relaxed mb-6" style="color:rgba(255,255,255,0.6);">
+              Spécialisée dans le développement de solutions de tracking et d'objets connectés, Sen Assurance Connect accompagne particuliers et entreprises dans la sécurisation de leurs équipements.
+            </p>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold mb-4" style="color:rgba(255,255,255,0.3);letter-spacing:0.12em;font-family:'Syne',sans-serif;text-transform:uppercase;">Nous contacter</div>
+
+            <div class="contact-item">
+              <div class="contact-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sac-electric)" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.64A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs" style="color:rgba(255,255,255,0.4);">Téléphone</div>
+                <a href="tel:+221770511042" class="text-sm font-bold" style="color:var(--sac-white);text-decoration:none;">+221 77 051 10 42</a>
+              </div>
+            </div>
+
+            <div class="contact-item">
+              <div class="contact-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sac-electric)" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <div>
+                <div class="text-xs" style="color:rgba(255,255,255,0.4);">Email</div>
+                <a href="mailto:mbenguefr92@gmail.com" class="text-sm font-bold" style="color:var(--sac-white);text-decoration:none;">mbenguefr92@gmail.com</a>
+              </div>
+            </div>
+
+            <div class="contact-item" style="border-bottom:none;">
+              <div class="contact-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--sac-electric)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div>
+                <div class="text-xs" style="color:rgba(255,255,255,0.4);">Adresse</div>
+                <div class="text-sm font-bold">Mermoz Rue 134</div>
+                <div class="text-xs" style="color:rgba(255,255,255,0.4);">Dakar, Sénégal</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── FOOTER ───────────── -->
+  <footer style="padding:40px 0 24px;">
+    <div class="container">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+
+        <div class="flex items-center gap-3">
+          <div class="logo-placeholder" style="width:36px;height:36px;font-size:0.45rem;">LOGO<br>ICI</div>
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:0.95rem;">Sen Assurance Connect</div>
+            <div class="text-xs" style="color:rgba(255,255,255,0.35);">Sécurité & IoT Intelligentes</div>
+          </div>
+        </div>
+
+        <div class="flex gap-6">
+          <a href="#accueil" class="text-xs nav-link">Accueil</a>
+          <a href="#boutique" class="text-xs nav-link">Boutique</a>
+          <a href="#services" class="text-xs nav-link">Services</a>
+          <a href="#apropos" class="text-xs nav-link">À propos</a>
+        </div>
+
+        <div class="text-xs" style="color:rgba(255,255,255,0.25);">
+          © 2025 Sen Assurance Connect · Dakar, Sénégal
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ───────────── JS ───────────── -->
+  <script>
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Mobile menu
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const bar1 = document.getElementById('bar1');
+    const bar2 = document.getElementById('bar2');
+    const bar3 = document.getElementById('bar3');
+    let menuOpen = false;
+
+    hamburger.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      if (menuOpen) {
+        bar1.style.cssText = 'transform:translateY(8px) rotate(45deg);width:24px;';
+        bar2.style.cssText = 'opacity:0;';
+        bar3.style.cssText = 'transform:translateY(-8px) rotate(-45deg);width:24px;';
+      } else {
+        bar1.style.cssText = '';
+        bar2.style.cssText = '';
+        bar3.style.cssText = '';
+      }
+    });
+
+    document.querySelectorAll('[data-mobile-link]').forEach(link => {
+      link.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu.classList.remove('open');
+        bar1.style.cssText = '';
+        bar2.style.cssText = '';
+        bar3.style.cssText = '';
+      });
+    });
+
+    // Fade up on scroll
+    const fadeEls = document.querySelectorAll('.fade-up');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    fadeEls.forEach(el => observer.observe(el));
+
+    // Active nav link on scroll
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        if (window.scrollY >= section.offsetTop - 120) {
+          current = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+
+  <style>
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+  </style>
+
+</body>
+</html>
